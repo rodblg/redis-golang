@@ -1,12 +1,14 @@
 package server
 
 import (
+	"fmt"
 	"io"
 	"log"
+
 	"net/http"
 )
 
-func Health() {
+func Health(port string) {
 
 	healthHandler := func(w http.ResponseWriter, req *http.Request) {
 		io.WriteString(w, "ok\n")
@@ -14,5 +16,5 @@ func Health() {
 
 	http.HandleFunc("/health", healthHandler)
 
-	log.Fatal(http.ListenAndServe(":8080", nil))
+	log.Fatal(http.ListenAndServe(fmt.Sprintf(":%s", port), nil))
 }

@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"errors"
 	"fmt"
+	"log"
 	"log/slog"
 	"math"
 	"net"
@@ -233,9 +234,18 @@ func Start() {
 	var port = flag.String("port", "6379", "tcp port flag")
 	flag.Parse()
 	//default redis port
-	PORT := ":" + *port
+	redisPort := ":" + *port
+
+	httpPortInt, err := strconv.Atoi(*port)
+	if err != nil {
+		log.Fatalf("invalid port: %v", err) // o return, según cómo manejes errores en Start
+	}
+	httpPortInt += 1000
+
+	httpPortStr := strconv.Itoa(httpPortInt)
+
 	//listen on server socket, network endpoint IP+Port
-	listener, err := net.Listen("tcp", PORT)
+	listener, err := net.Listen("tcp", redisPort)
 	if err != nil {
 		fmt.Println(err)
 		return
@@ -253,7 +263,7 @@ func Start() {
 
 	//define concurrent http communication between api nodes
 	go func() {
-		Health()
+		Health(httpPortStr)
 	}()
 
 	//define ticker for active expire
